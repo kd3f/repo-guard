@@ -47,6 +47,33 @@ fn check_accepts_small_staged_file() {
     assert!(output.status.success());
 }
 
+#[test]
+fn check_accepts_staged_deletion() {
+    let repo = TestGitRepo::new();
+    let root = repo.root();
+    init_repo(&repo);
+
+    repo.write_file("remove-me.txt", b"bye");
+    repo.git_add("remove-me.txt");
+    repo.git_commit_no_verify("add file");
+
+    std::fs::remove_file(root.join("remove-me.txt")).expect("remove file");
+    repo.git_add("remove-me.txt");
+
+    let output = Command::new(env!("CARGO_BIN_EXE_repo-guard"))
+        .args(["check"])
+        .current_dir(root)
+        .output()
+        .expect("check");
+
+    assert!(
+        output.status.success(),
+        "stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
 fn init_repo(repo: &TestGitRepo) {
     Command::new(env!("CARGO_BIN_EXE_repo-guard"))
         .args(["init", "--apply"])

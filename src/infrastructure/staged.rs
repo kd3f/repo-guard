@@ -12,8 +12,13 @@ pub fn list_staged_blobs<R: ProcessRunner>(
     repo_root: &std::path::Path,
 ) -> Result<Vec<StagedBlob>, String> {
     let cwd = path_to_str(repo_root);
+    // Exclude deletions: deleted paths appear in the cached diff but have no index blob.
     let names_output = runner
-        .run("git", &["diff", "--cached", "--name-only", "-z"], Some(cwd))
+        .run(
+            "git",
+            &["diff", "--cached", "--name-only", "-z", "--diff-filter=d"],
+            Some(cwd),
+        )
         .map_err(|e| e.to_string())?;
     if !names_output.success() {
         return Err(names_output.stderr);
@@ -124,7 +129,7 @@ mod tests {
         let runner = FakeProcessRunner::default()
             .insert(
                 "git",
-                &["diff", "--cached", "--name-only", "-z"],
+                &["diff", "--cached", "--name-only", "-z", "--diff-filter=d"],
                 Ok(ProcessOutput {
                     status_code: 0,
                     stdout: "file.txt\0".into(),
