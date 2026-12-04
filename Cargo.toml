@@ -1,6 +1,6 @@
 [package]
 name = "repo-guard"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2021"
 description = "Git and Git LFS file-safety policy for staged-index checks and outgoing-history validation"
 license = "Apache-2.0"
