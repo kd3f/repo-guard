@@ -74,6 +74,32 @@ fn check_accepts_staged_deletion() {
     );
 }
 
+#[test]
+fn check_accepts_staged_rename() {
+    let repo = TestGitRepo::new();
+    let root = repo.root();
+    init_repo(&repo);
+
+    repo.write_file("old-name.txt", b"content");
+    repo.git_add("old-name.txt");
+    repo.git_commit_no_verify("add file");
+
+    repo.run_git(&["mv", "old-name.txt", "new-name.txt"]);
+
+    let output = Command::new(env!("CARGO_BIN_EXE_repo-guard"))
+        .args(["check"])
+        .current_dir(root)
+        .output()
+        .expect("check");
+
+    assert!(
+        output.status.success(),
+        "stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
 fn init_repo(repo: &TestGitRepo) {
     Command::new(env!("CARGO_BIN_EXE_repo-guard"))
         .args(["init", "--apply"])
